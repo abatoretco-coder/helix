@@ -72,7 +72,7 @@ def _fallback_category(article) -> str:
     ).lower()
     if any(term in blob for term in ("cybersecurity", "cyberattaque", "ransomware", "malware", "botnet", "vulnerability", "vulnerabilit", "exploit", "piratage")):
         return "Cybersecurity"
-    if any(term in blob for term in ("artificial intelligence", "intelligence artificielle", "large language model", " llm", "openai", "anthropic", "mistral", "gemini", "ollama")):
+    if any(term in blob for term in ("artificial intelligence", "intelligence artificielle", "large language model", " llm", "openai", "anthropic", "mistral", "gemini")):
         return "AI"
     if any(term in blob for term in ("supply chain", "logistique", "freight", "warehouse", "entrepot")):
         return "Supply Chain"
@@ -100,7 +100,7 @@ def _enqueue_backfill_batch() -> int:
     """Schedule a small, non-duplicating batch of articles without AI data.
 
     This keeps the Redis queue bounded while progressively bringing the existing
-    catalogue to the same Ollama-backed database format as new articles.
+    catalogue to the same configured AI provider database format as new articles.
     """
     if not AI_BACKFILL_ENABLED:
         return 0
@@ -202,7 +202,7 @@ def _process_article(article_id: int) -> None:
 
         log.info("ai_start", article_id=article_id, title=title[:60])
 
-        # 1. Normalize once with the local model.  This is the canonical
+        # 1. Normalize once through the configured enrichment pipeline. This is the canonical
         # database shape for every collected article and avoids four separate
         # generation calls for the same source text.
         normalized = normalize_article(title, text)
@@ -215,7 +215,7 @@ def _process_article(article_id: int) -> None:
             long_summary = short_summary
 
         # 2. Use the normalized taxonomy; retain conservative fallbacks if a
-        # local model is temporarily unavailable or returns invalid JSON.
+        # provider is unavailable, disabled, or returns invalid JSON.
         category = normalized.get("category") or _fallback_category(article)
         if str(category).strip().lower() in {"", "other"}:
             category = _fallback_category(article)

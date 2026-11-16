@@ -36,7 +36,7 @@ echo "[1/7] .env found ✓"
 # ── 2. Create data directories ────────────────────────────────────────────────
 echo "[2/7] Creating data directories ..."
 mkdir -p data/postgres data/minio data/freshrss data/freshrss-ext \
-         data/meili data/ollama data/prometheus
+         data/meili data/prometheus
 
 # ── 3. Build images ───────────────────────────────────────────────────────────
 echo "[3/7] Building Docker images ..."
@@ -53,7 +53,7 @@ done
 echo "      PostgreSQL ready ✓"
 
 # ── 5. Shared local model runtime ────────────────────────────────────────────
-echo "[5/7] Using the shared Ollama runtime on jarvis_ai_runtime (no model pull)."
+echo "[5/7] Using configured API provider; no local model runtime."
 
 # ── 6. Import awesome-rss-feeds ───────────────────────────────────────────────
 echo "[6/7] Importing feeds from awesome-rss-feeds ..."

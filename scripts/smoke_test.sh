@@ -118,9 +118,6 @@ required_services=(
   prometheus
 )
 
-if [ "${INSTALL_OLLAMA:-false}" = "true" ]; then
-  required_services+=(ollama)
-fi
 
 running_services="$(docker compose ps --services --filter status=running)"
 

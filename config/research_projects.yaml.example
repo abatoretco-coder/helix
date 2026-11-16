@@ -1,7 +1,7 @@
 projects:
   - slug: ai_agents
     name: AI Agents
-    keywords: ["agent", "OpenAI", "Claude", "Mistral", "Ollama"]
+    keywords: ["agent", "OpenAI", "Claude", "Mistral"]
     priority: 1
 
   - slug: nas_homelab

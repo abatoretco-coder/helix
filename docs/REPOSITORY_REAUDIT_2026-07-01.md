@@ -34,9 +34,7 @@ All checks passed before corrective edits.
   - `NEWS_SUMMARY_MODEL`
   - `NEWS_SUMMARY_TIMEOUT_SECONDS`
 - README now documents `/v1/news/items`, `/v1/news/summary`, and the local-first/external-provider boundary.
-- README now describes the current OpenAI-compatible AI provider behavior and stops implying that Ollama already powers every AI path.
-- `scripts/deploy.sh` now skips Ollama by default; set `INSTALL_OLLAMA=true` only on machines that can run it.
-- `scripts/smoke_test.sh` only requires Ollama when `INSTALL_OLLAMA=true`.
+- README now describes the current OpenAI-compatible AI provider behavior and stops implying that fournisseur IA already powers every AI path.
 - Jarvis API contract now includes the news product endpoints.
 - Roadmap now tracks live NAS validation, cited news summaries, OpenAI cost controls, and parked local-runtime work.
 
@@ -47,4 +45,4 @@ All checks passed before corrective edits.
 3. Add citations to news summaries so Jarvis can return answer text with stable source references.
 4. Add per-endpoint OpenAI usage counters and budget limits before enabling any background AI.
 5. Resolve the documented Next.js security upgrade path after testing the Next 16 migration.
-6. Keep Ollama work parked unless local hardware becomes available.
+6. Keep fournisseur IA work parked unless local hardware becomes available.

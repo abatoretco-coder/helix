@@ -27,7 +27,7 @@ RSS/APIs → Collectors → Raw Items (Redis queue)
 - **Queue**: Redis
 - **Storage**: MinIO (raw HTML/JSON)
 - **Search**: Meilisearch
-- **LLM**: OpenAI-compatible provider for opt-in AI jobs; local extractive news summaries by default; Ollama service included for local model runtime work
+- **LLM**: OpenAI-compatible API for opt-in AI jobs; deterministic extractive summaries by default
 - **API**: FastAPI
 - **Frontend**: Next.js 14
 - **Extraction**: morss → trafilatura → news-please → newspaper4k → playwright
@@ -68,7 +68,7 @@ chmod +x scripts/deploy.sh
 This will:
 1. Build Docker images
 2. Start PostgreSQL, Redis, MinIO, Meilisearch
-3. Skip Ollama by default
+3. Keep remote AI jobs disabled unless explicitly configured
 4. Import sources from `awesome-rss-feeds`
 5. Start all core workers and services
 
@@ -95,7 +95,6 @@ Wait 5-10 minutes for everything to stabilize.
 | Meilisearch | 7700 | Full-text search |
 | FreshRSS | `${FRESHRSS_PORT:-8080}` | RSS cockpit + UI |
 | morss | 8081 | RSS enrichment proxy |
-| Ollama | 11434 | Shared local runtime on `jarvis_ai_runtime` (`ollama-central`) |
 | API | 8000 | FastAPI backend |
 | Dashboard | `${DASHBOARD_PORT:-3000}` | Next.js frontend |
 
@@ -419,11 +418,10 @@ docker compose restart worker_cluster
 docker compose restart worker_briefing
 ```
 
-**Ollama local runtime?**
+**AI runtime**
 
-Helix réutilise le runtime commun exposé sous `ollama-central` sur le réseau
-Docker externe `jarvis_ai_runtime`. Il ne démarre pas un second Ollama et ne
-télécharge aucun modèle pendant son déploiement.
+Helix uses the configured OpenAI-compatible API for optional AI operations.
+Default news summaries are extractive and require no model runtime.
 
 **Out of disk space?**
 ```bash
@@ -438,7 +436,6 @@ du -sh data/*
 - [Repository analysis and applied roadmap](docs/REPOSITORY_ANALYSIS_AND_ROADMAP.md)
 - [Agent API architecture](docs/AGENT_API_ARCHITECTURE.md)
 - [Trafilatura](https://trafilatura.readthedocs.io) — extraction
-- [Ollama](https://ollama.ai) — local model runtime
 - [Meilisearch](https://meilisearch.com/docs) — search
 - [FastAPI](https://fastapi.tiangolo.com) — API
 - [Next.js 14](https://nextjs.org) — frontend

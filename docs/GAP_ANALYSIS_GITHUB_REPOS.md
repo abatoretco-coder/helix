@@ -9,7 +9,6 @@ Date: 2026-06-12
 - newspaper4k: https://github.com/AussieSeaweed/newspaper4k
 - news-please: https://github.com/fhamborg/news-please
 - Meilisearch: https://github.com/meilisearch/meilisearch
-- Ollama: https://github.com/ollama/ollama
 - pgvector: https://github.com/pgvector/pgvector
 - FastAPI: https://github.com/fastapi/fastapi
 

@@ -151,7 +151,7 @@ Response:
   "generatedAt": "..."
 }
 
-The configured provider (currently Ollama) transforms selected titles/snippets into concise bullets. The response always returns the cited selection separately.
+The configured provider (currently fournisseur IA) transforms selected titles/snippets into concise bullets. The response always returns the cited selection separately.
 
 ### 3.7 Usage OpenAI explicite
 GET /v1/ops/openai-usage?days=30

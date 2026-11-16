@@ -7,7 +7,7 @@ Perimetre auditable: vm300 (192.168.1.175), vm400 (192.168.1.38)
 - Docker: 26.1.5
 - Compose: 2.26.1
 - Stack Helix/News: en execution
-- Services News actifs: api, dashboard, postgres, redis, meilisearch, minio, freshrss, morss, ollama, workers
+- Services News actifs: api, dashboard, postgres, redis, meilisearch, minio, freshrss, morss, fournisseur IA, workers
 
 ### Ports Helix sur VM300 (etat actuel)
 - Dashboard: 13000 -> 3000
@@ -17,7 +17,6 @@ Perimetre auditable: vm300 (192.168.1.175), vm400 (192.168.1.38)
 - Postgres: 55432 -> 5432
 - Redis: 56379 -> 6379
 - MinIO: 9000/9001
-- Ollama: 11434
 
 ### Cohabitation avec autres stacks detectees
 - kargo-preprod (utilise 3000, 5432, etc.)

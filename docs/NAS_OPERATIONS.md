@@ -69,7 +69,7 @@
 - Keep `NEWS_SUMMARY_PROVIDER=local` unless `/v1/news/summary` should call OpenAI.
 - Before giving an agent an OpenAI-capable API key, set global and endpoint caps such as `OPENAI_DAILY_REQUEST_LIMIT=50` and `OPENAI_JARVIS_DAILY_REQUEST_LIMIT=20`.
 - Review `GET /v1/ops/openai-usage?days=30`; it records only explicit API-triggered remote calls, including failed attempts.
-- Use Ollama only as an optional Compose profile on machines with enough resources.
+- No local model service is part of the deployment.
 
 ## Network exposure
 

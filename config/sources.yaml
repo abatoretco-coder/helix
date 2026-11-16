@@ -2966,16 +2966,6 @@ sources:
   refresh_minutes: 60
   extraction_strategy: rss
   enabled: true
-- name: GitHub Releases - Ollama
-  type: github_releases
-  query: ollama/ollama
-  category: tech
-  language: en
-  country: global
-  priority: 1
-  refresh_minutes: 120
-  extraction_strategy: rss
-  enabled: true
 - name: GitHub Releases - Docker
   type: github_releases
   query: docker/compose
@@ -3021,7 +3011,7 @@ sources:
 
 # ── Public institutions: primary news and policy signals ───────────────────
 # These are deliberately first-party feeds.  They are collected as articles,
-# then must pass the relevance and advertising gates before Ollama is used.
+# then must pass the relevance and advertising gates before configured AI provider is used.
 - name: United Nations News
   type: rss
   url: https://news.un.org/feed/subscribe/en/news/all/rss.xml

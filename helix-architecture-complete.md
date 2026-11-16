@@ -89,7 +89,6 @@ Le système doit permettre de :
                                 ▼
 ┌──────────────────────────────────────────────────────────────┐
 │                    8. AI PIPELINE                              │
-│ Ollama / Mistral / Qwen / OpenAI                               │
 │ Résumé, traduction, tagging, scoring, clustering               │
 └───────────────────────────────┬──────────────────────────────┘
                                 │
@@ -270,7 +269,7 @@ Redis
 MinIO
 FreshRSS
 Meilisearch
-Ollama
+fournisseur IA
 FastAPI
 Workers Python
 Next.js dashboard
@@ -285,7 +284,6 @@ Next.js dashboard
 | MinIO | Stockage brut façon S3 |
 | FreshRSS | UI et supervision RSS |
 | Meilisearch | Recherche full-text rapide |
-| Ollama | Résumés, tags, embeddings locaux |
 | FastAPI | API pour dashboard et Jarvis |
 | Next.js | Dashboard web |
 | Python workers | Collecte, extraction, IA, clustering |
@@ -302,7 +300,7 @@ redis          → queue / broker simple
 minio          → stockage brut HTML/JSON
 freshrss       → cockpit RSS
 meilisearch    → moteur de recherche full-text
-ollama         → LLM local
+fournisseur IA         → LLM local
 api            → API FastAPI
 worker_collect → collecte les sources
 worker_extract → extrait les articles
@@ -369,15 +367,6 @@ services:
     ports:
       - "7700:7700"
 
-  ollama:
-    image: ollama/ollama:latest
-    container_name: news_ollama
-    restart: unless-stopped
-    volumes:
-      - ./data/ollama:/root/.ollama
-    ports:
-      - "11434:11434"
-
   api:
     build: ./services/api
     container_name: news_api
@@ -386,13 +375,11 @@ services:
       - postgres
       - redis
       - meilisearch
-      - ollama
     environment:
       DATABASE_URL: postgresql://news:${POSTGRES_PASSWORD}@postgres:5432/newsdb
       REDIS_URL: redis://redis:6379/0
       MEILI_URL: http://meilisearch:7700
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
-      OLLAMA_URL: http://ollama:11434
     ports:
       - "8000:8000"
 
@@ -432,11 +419,9 @@ services:
     depends_on:
       - postgres
       - redis
-      - ollama
     environment:
       DATABASE_URL: postgresql://news:${POSTGRES_PASSWORD}@postgres:5432/newsdb
       REDIS_URL: redis://redis:6379/0
-      OLLAMA_URL: http://ollama:11434
 
   dashboard:
     build: ./dashboard
@@ -559,7 +544,6 @@ helix/
 │   ├── minio/
 │   ├── freshrss/
 │   ├── meili/
-│   └── ollama/
 │
 ├── scripts/
 │   ├── init_db.sql
@@ -835,7 +819,7 @@ vector-database
 self-hosted
 fastapi
 nextjs
-ollama
+fournisseur IA
 postgres
 pgvector
 ```
@@ -1615,31 +1599,10 @@ timeout_seconds: 30
 
 ## 13. IA locale
 
-### 13.1 Ollama
+### 13.1 Fournisseur IA
 
-Usage :
-
-```text
-- résumé court ;
-- résumé long ;
-- classification ;
-- extraction d’entités ;
-- scoring ;
-- traduction ;
-- génération de briefing ;
-- embeddings si modèle compatible.
-```
-
-Modèles possibles :
-
-```text
-llama3.1
-mistral
-qwen2.5
-phi
-nomic-embed-text
-bge-m3
-```
+Les opérations de génération utilisent une API compatible OpenAI. Les résumés
+extractifs déterministes ne nécessitent aucun moteur de modèles.
 
 ### 13.2 Prompts
 
@@ -2010,7 +1973,7 @@ Réponse :
 - taille PostgreSQL ;
 - taille MinIO ;
 - latence Meilisearch ;
-- RAM/CPU Ollama.
+- RAM/CPU fournisseur IA.
 ```
 
 ### 18.2 Métriques
@@ -2241,7 +2204,7 @@ Résumer et classer les articles.
 Tâches :
 
 ```text
-- lancer Ollama ;
+- lancer fournisseur IA ;
 - télécharger modèle LLM ;
 - télécharger modèle embedding ;
 - coder summarize_short ;
@@ -2391,7 +2354,7 @@ Tâches :
 ### Should have
 
 ```text
-- Ollama summarization
+- fournisseur IA summarization
 - article classification
 - embeddings
 - pgvector semantic search
@@ -2447,7 +2410,7 @@ mkdir -p config
 mkdir -p services/api/app
 mkdir -p services/worker/app
 mkdir -p dashboard
-mkdir -p data/postgres data/minio data/freshrss data/meili data/ollama
+mkdir -p data/postgres data/minio data/freshrss data/meili
 mkdir -p scripts docs backups
 ```
 
@@ -2469,7 +2432,6 @@ URLs locales :
 FreshRSS      http://localhost:8080
 MinIO         http://localhost:9001
 Meilisearch   http://localhost:7700
-Ollama        http://localhost:11434
 API           http://localhost:8000
 Dashboard     http://localhost:3000
 ```
@@ -2627,7 +2589,7 @@ Attention avec :
 
 ```text
 - Playwright ;
-- gros LLM Ollama ;
+- gros LLM fournisseur IA ;
 - embeddings massifs ;
 - extraction parallèle ;
 - indexation massive.
@@ -2686,7 +2648,7 @@ PostgreSQL
 Redis
 FreshRSS
 Meilisearch
-Ollama
+fournisseur IA
 FastAPI
 Worker Python
 ```
@@ -2745,7 +2707,7 @@ Exclusions temporaires :
 ### Jour 5
 
 ```text
-- ajouter Ollama ;
+- ajouter fournisseur IA ;
 - résumer les articles ;
 - classer les articles ;
 - afficher top articles.
@@ -2821,7 +2783,7 @@ articles → Meilisearch → API search
 Puis :
 
 ```text
-articles → Ollama → article_ai
+articles → fournisseur IA → article_ai
 ```
 
 ---
@@ -2842,7 +2804,7 @@ FreshRSS
 + PostgreSQL
 + pgvector
 + Meilisearch
-+ Ollama
++ fournisseur IA
 + FastAPI
 + Next.js
 + Jarvis

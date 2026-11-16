@@ -25,10 +25,8 @@ LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "openai").strip().lower()
 BACKGROUND_AI_ENABLED = os.environ.get("BACKGROUND_AI_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
 OPENAI_BASE_URL = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/")
-OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://ollama:11434").strip().rstrip("/")
 LLM_MODEL = os.environ.get("OPENAI_MODEL", os.environ.get("LLM_MODEL", "gpt-4.1-mini")).strip()
 EMBED_MODEL = os.environ.get("OPENAI_EMBEDDING_MODEL", os.environ.get("EMBEDDING_MODEL", "text-embedding-3-small")).strip()
-OLLAMA_EMBED_MODEL = os.environ.get("OLLAMA_EMBEDDING_MODEL", "nomic-embed-text").strip()
 EMBED_DIMENSIONS = int(os.environ.get("EMBEDDING_DIMENSIONS", "768"))
 LLM_TIMEOUT_SECONDS = float(os.environ.get("LLM_TIMEOUT_SECONDS", "30"))
 ARTICLE_OUTPUT_TOKENS = int(os.environ.get("ARTICLE_OUTPUT_TOKENS", "320"))
@@ -92,23 +90,6 @@ def _llm_generate(
         if not BACKGROUND_AI_ENABLED:
             log.info("background_llm_skipped")
             return ""
-        if LLM_PROVIDER == "ollama":
-            payload = {
-                "model": model,
-                "prompt": prompt,
-                "stream": False,
-                "think": False,
-                "options": {"temperature": 0.2, "num_predict": max_output_tokens or ARTICLE_OUTPUT_TOKENS},
-            }
-            if json_mode:
-                payload["format"] = "json"
-            resp = httpx.post(
-                f"{OLLAMA_BASE_URL}/api/generate",
-                json=payload,
-                timeout=LLM_TIMEOUT_SECONDS,
-            )
-            resp.raise_for_status()
-            return str(resp.json().get("response") or "").strip()
         if LLM_PROVIDER != "openai":
             log.warning("unsupported_llm_provider", provider=LLM_PROVIDER)
             return ""
@@ -136,19 +117,6 @@ def _embed_text(text: str, model: str = EMBED_MODEL) -> Optional[list[float]]:
         if not BACKGROUND_AI_ENABLED:
             log.info("background_embedding_skipped")
             return None
-        if LLM_PROVIDER == "ollama":
-            resp = httpx.post(
-                f"{OLLAMA_BASE_URL}/api/embed",
-                json={"model": OLLAMA_EMBED_MODEL, "input": text[:4000]},
-                timeout=LLM_TIMEOUT_SECONDS,
-            )
-            resp.raise_for_status()
-            embeddings = (resp.json() or {}).get("embeddings") or []
-            embedding = embeddings[0] if embeddings else None
-            if not isinstance(embedding, list) or len(embedding) != EMBED_DIMENSIONS:
-                log.warning("ollama_embedding_invalid", expected_dimensions=EMBED_DIMENSIONS, actual_dimensions=len(embedding or []))
-                return None
-            return embedding
         if LLM_PROVIDER != "openai":
             log.warning("unsupported_embedding_provider", provider=LLM_PROVIDER)
             return None
@@ -220,7 +188,7 @@ def extract_entities(title: str, text: str) -> dict:
 
 
 def normalize_article(title: str, text: str) -> dict:
-    """Produce the complete, database-ready enrichment in one local LLM call.
+    """Produce database-ready enrichment, using OpenAI only when enabled.
 
     The worker still has deterministic fallbacks, so malformed or unavailable LLM
     output never prevents the raw article from being stored and scored.
@@ -254,7 +222,7 @@ def normalize_article(title: str, text: str) -> dict:
     if data["sentiment"].lower() not in {"positive", "neutral", "negative", "mixed"}:
         data["sentiment"] = "neutral"
 
-    # A malformed or title-only local-model summary is worse than an honest
+    # A malformed or title-only generated summary is worse than an honest
     # extractive fallback: it is what turns a dashboard into a clickbait feed.
     # Keep factual sentences from the extracted article when the model did not
     # provide enough usable substance.

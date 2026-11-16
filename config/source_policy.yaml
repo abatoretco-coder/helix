@@ -1,6 +1,6 @@
 # Admission policy for the active Helix workflow.
 # Catalogue sources remain in sources.yaml; this file determines which ones are
-# allowed to consume network, extraction and Ollama capacity.
+# allowed to consume network, extraction and configured AI provider capacity.
 enabled: true
 max_candidate_age_days: 7
 
@@ -55,7 +55,6 @@ relevance_terms:
   - anthropic
   - mistral
   - gemini
-  - ollama
   - agent
   - robotics
   - cybersecurity

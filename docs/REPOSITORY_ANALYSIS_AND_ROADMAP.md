@@ -55,8 +55,6 @@ Helix is a local-first NAS intelligence platform:
 - Changed `/v1/news/summary` to use local extractive summaries by default and report `summaryProvider` in the response.
 - Added `news_items_supported`, `news_summary_supported`, and `news_summary_provider` to `/v1/agent/capabilities`.
 - Added dedicated `NEWS_SUMMARY_PROVIDER`, `NEWS_SUMMARY_MODEL`, and `NEWS_SUMMARY_TIMEOUT_SECONDS` deployment settings.
-- Made Ollama opt-in in `scripts/deploy.sh` with `INSTALL_OLLAMA=true`; default NAS deployments no longer start or pull Ollama models.
-- Updated `scripts/smoke_test.sh` so Ollama is only required when `INSTALL_OLLAMA=true`.
 - Added `scripts/source_realtime_plan.py`, 20 near-real-time Google News radars, and `docs/NEWS_REALTIME_QUALITY_ROADMAP.md`.
 - Added collect worker cadence controls for active/idle sleep and optional max due sources per cycle.
 
@@ -104,7 +102,7 @@ Helix is a local-first NAS intelligence platform:
 - [x] Add dedicated semantic-search endpoint over pgvector.
 - Normalize entities before watchlist/research matching.
 - Add French briefing generation mode and prompt versioning.
-- Keep Ollama provider work parked unless local hardware becomes available.
+- Keep fournisseur IA provider work parked unless local hardware becomes available.
 - Add explicit per-endpoint OpenAI budget limits for Jarvis, semantic search, and news summaries.
 - Add one-click replacement sourcing for stale/noisy feeds by proposing better direct RSS or Google News query alternatives.
 

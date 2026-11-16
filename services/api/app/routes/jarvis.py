@@ -19,9 +19,7 @@ router = APIRouter()
 LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "openai").strip().lower()
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
 OPENAI_BASE_URL = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/")
-OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://ollama:11434").strip().rstrip("/")
 EMBED_MODEL = os.environ.get("OPENAI_EMBEDDING_MODEL", os.environ.get("EMBEDDING_MODEL", "text-embedding-3-small")).strip()
-OLLAMA_EMBED_MODEL = os.environ.get("OLLAMA_EMBEDDING_MODEL", "nomic-embed-text").strip()
 EMBED_DIMENSIONS = int(os.environ.get("EMBEDDING_DIMENSIONS", "768"))
 LLM_MODEL = os.environ.get("OPENAI_MODEL", os.environ.get("LLM_MODEL", "gpt-4.1-mini")).strip()
 LLM_TIMEOUT_SECONDS = float(os.environ.get("LLM_TIMEOUT_SECONDS", "30"))
@@ -81,18 +79,7 @@ def _text_contains_any(text_blob: str, needles: list[str]) -> list[str]:
 
 
 async def _embedding_search(db: AsyncSession, query: str, limit: int) -> list[dict[str, Any]]:
-    if LLM_PROVIDER == "ollama":
-        try:
-            async with httpx.AsyncClient(timeout=LLM_TIMEOUT_SECONDS) as client:
-                resp = await client.post(
-                    f"{OLLAMA_BASE_URL}/api/embed",
-                    json={"model": OLLAMA_EMBED_MODEL, "input": query[:4000]},
-                )
-            embeddings = (resp.json() or {}).get("embeddings") or []
-            query_embedding = embeddings[0] if resp.status_code == 200 and embeddings else None
-        except Exception as exc:
-            raise HTTPException(502, "Embedding service unavailable") from exc
-    elif LLM_PROVIDER == "openai" and OPENAI_API_KEY:
+    if LLM_PROVIDER == "openai" and OPENAI_API_KEY:
         event = await reserve_openai_call(db, endpoint="jarvis", operation="embedding", model=EMBED_MODEL)
         try:
             async with httpx.AsyncClient(timeout=30) as client:
@@ -336,21 +323,7 @@ SOURCES:
 
     answer = "No data available for this query."
     try:
-        if LLM_PROVIDER == "ollama":
-            async with httpx.AsyncClient(timeout=60) as client:
-                llm_resp = await client.post(
-                    f"{OLLAMA_BASE_URL}/api/generate",
-                    json={
-                        "model": LLM_MODEL,
-                        "prompt": prompt,
-                        "stream": False,
-                        "think": False,
-                        "options": {"temperature": 0.2, "num_predict": JARVIS_OUTPUT_TOKENS},
-                    },
-                )
-            if llm_resp.status_code == 200:
-                answer = str((llm_resp.json() or {}).get("response") or "").strip() or answer
-        elif LLM_PROVIDER == "openai" and OPENAI_API_KEY:
+        if LLM_PROVIDER == "openai" and OPENAI_API_KEY:
             event = await reserve_openai_call(db, endpoint="jarvis", operation="answer", model=LLM_MODEL)
             try:
                 async with httpx.AsyncClient(timeout=60) as client:

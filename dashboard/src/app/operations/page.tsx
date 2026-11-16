@@ -14,7 +14,6 @@ const EXPECTED_SERVICES = [
   "minio",
   "morss",
   "meilisearch",
-  "ollama",
   "api",
   "freshrss",
   "worker_collect",

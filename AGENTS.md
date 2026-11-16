@@ -7,7 +7,7 @@ must preserve these non-negotiable conditions:
 1. A public result must contain a source-backed fact, not merely a headline,
    teaser, product description or clickbait wording.
 2. Sponsored, affiliate, retail, coupon, price-drop and buying-guide content
-   must be rejected before Ollama and must not reappear through a legacy row,
+   must be rejected before AI processing and must not reappear through a legacy row,
    search result, dashboard cache or briefing.
 3. An article record must retain its URL, source, publication date, extracted
    text and a concise factual summary.  Summaries state the event, actors,

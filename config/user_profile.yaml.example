@@ -18,7 +18,6 @@ profile:
   boost_entities:
     - OpenAI
     - Mistral
-    - Ollama
     - Nvidia
     - Docker
     - Proxmox

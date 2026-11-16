@@ -18,9 +18,6 @@
 - dashboard
 - prometheus
 
-Optional profile:
-
-- ollama (`docker compose --profile ollama up -d ollama`), not required for the default OpenAI-on-demand deployment.
 
 ## Data flow
 

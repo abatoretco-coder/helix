@@ -248,7 +248,7 @@ def _process_item(raw_item_id: int) -> None:
             extracted.title or raw_item.title,
             # The RSS teaser can look editorial while the article itself
             # discloses sponsorship or affiliate links.  Check the extracted
-            # body before we retain it or send it to Ollama.
+            # body before we retain it or send it to configured AI provider.
             f"{extracted.description or raw_item.snippet or ''} {extracted.text_content or ''}",
             raw_item.published_at,
         )

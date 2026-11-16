@@ -17,8 +17,6 @@ LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "openai").strip().lower()
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
 OPENAI_BASE_URL = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/")
 EMBED_MODEL = os.environ.get("OPENAI_EMBEDDING_MODEL", os.environ.get("EMBEDDING_MODEL", "text-embedding-3-small")).strip()
-OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://ollama:11434").strip().rstrip("/")
-OLLAMA_EMBED_MODEL = os.environ.get("OLLAMA_EMBEDDING_MODEL", "nomic-embed-text").strip()
 EMBED_DIMENSIONS = int(os.environ.get("EMBEDDING_DIMENSIONS", "768"))
 
 
@@ -73,19 +71,7 @@ async def semantic_search_articles(
     db: AsyncSession = Depends(get_db),
 ):
     query_embedding = None
-    if LLM_PROVIDER == "ollama":
-        try:
-            async with httpx.AsyncClient(timeout=30) as client:
-                resp = await client.post(
-                    f"{OLLAMA_BASE_URL}/api/embed",
-                    json={"model": OLLAMA_EMBED_MODEL, "input": q[:4000]},
-                )
-            payload = resp.json() if resp.content else {}
-            embeddings = payload.get("embeddings") or []
-            query_embedding = embeddings[0] if embeddings else None
-        except httpx.HTTPError as exc:
-            raise HTTPException(502, "Local embedding service unavailable") from exc
-    elif LLM_PROVIDER == "openai" and OPENAI_API_KEY:
+    if LLM_PROVIDER == "openai" and OPENAI_API_KEY:
         event = await reserve_openai_call(db, endpoint="semantic-search", operation="embedding", model=EMBED_MODEL)
         try:
             async with httpx.AsyncClient(timeout=30) as client:

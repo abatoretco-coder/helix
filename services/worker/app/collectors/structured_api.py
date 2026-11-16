@@ -2,7 +2,7 @@
 
 These APIs are deliberately converted to source-backed factual records before
 they enter the normal Helix extraction/AI pipeline.  They are not scraped as
-web pages: their JSON fields remain the evidence available to Ollama.
+web pages: their JSON fields remain the evidence available to configured AI provider.
 """
 from __future__ import annotations
 

@@ -22,7 +22,6 @@ NEWS_SUMMARY_PROVIDER = os.environ.get(
 ).strip().lower()
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
 OPENAI_BASE_URL = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/")
-OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://ollama:11434").strip().rstrip("/")
 OPENAI_MODEL = os.environ.get(
     "NEWS_SUMMARY_MODEL",
     os.environ.get("OPENAI_MODEL", os.environ.get("LLM_MODEL", "gpt-4.1-mini")),
@@ -78,7 +77,7 @@ VISIBLE_SOURCE_CATEGORIES = {
 REFERENCE_ONLY_SOURCE_TYPES = {"openalex", "eurostat", "datagouv_dataset"}
 KEYWORD_REQUIRED_SOURCE_CATEGORIES = {"tech", "science", "geopolitics", "regulation", "finance"}
 PUBLIC_RELEVANCE_TERMS = (
-    "artificial intelligence", " llm", "openai", "anthropic", "mistral", "gemini", "ollama",
+    "artificial intelligence", " llm", "openai", "anthropic", "mistral", "gemini",
     "cybersecurity", "cyberattack", "cyberattaque", "cyberattaques", "ransomware", "malware", "botnet", "vulnerability", "exploit", "kaspersky",
     "connected vehicle", "connected vehicles", "voiture connectee", "voitures connectees", "head unit",
     "supply chain", "logistics", "warehouse", "freight", "transport", "pharma", "clinical trial",
@@ -187,7 +186,7 @@ def _has_information_snippet(row: dict[str, Any]) -> bool:
 
 
 def _is_database_ready_news(row: dict[str, Any]) -> bool:
-    """Only publish an Ollama-enriched record, never an RSS teaser fallback.
+    """Only publish an configured AI provider record, never an RSS teaser fallback.
 
     A raw description can be a headline fragment, an editorial teaser or a
     stale scrape.  It is useful for processing, but it has not earned a place
@@ -430,23 +429,6 @@ async def _llm_summary(body: NewsSummaryBody, db: AsyncSession) -> str:
         f"Faits extraits:\n{articles}\n\n"
         "Les faits ci-dessus sont le seul matériau autorisé."
     )
-    if NEWS_SUMMARY_PROVIDER == "ollama":
-        async with httpx.AsyncClient(timeout=LLM_TIMEOUT_SECONDS) as client:
-            resp = await client.post(
-                f"{OLLAMA_BASE_URL}/api/generate",
-                json={
-                    "model": OPENAI_MODEL,
-                    "prompt": f"{instructions}\n\n{prompt}",
-                    "stream": False,
-                    "think": False,
-                    "options": {"temperature": 0.2, "num_predict": 320},
-                },
-            )
-        if resp.status_code != 200:
-            raise RuntimeError(f"ollama_http_{resp.status_code}")
-        text = str((resp.json() or {}).get("response") or "").strip()
-        normalized = _normalize_summary_bullets(text)
-        return normalized if _summary_is_usable(normalized, body.items) else _local_summary(body)
     if NEWS_SUMMARY_PROVIDER != "openai":
         raise RuntimeError(f"unsupported_news_summary_provider:{NEWS_SUMMARY_PROVIDER}")
     if not OPENAI_API_KEY:
